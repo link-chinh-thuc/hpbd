@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HPBD Leader DEV - SEO Team 4</title>
+    <style>
+        :root {
+            --primary: #00ffcc;
+            --secondary: #ff007f;
+            --gold: #ffd700;
+            --dark: #0a0a16;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--dark);
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1000px;
+        }
+
+        /* Nền hiệu ứng Matrix & Hạt */
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        #particle-canvas {
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* Khung nội dung chính */
+        .card {
+            position: relative;
+            z-index: 10;
+            background: rgba(10, 10, 22, 0.75);
+            border: 2px solid var(--primary);
+            box-shadow: 0 0 30px rgba(0, 255, 204, 0.3), inset 0 0 15px rgba(0, 255, 204, 0.2);
+            border-radius: 16px;
+            padding: 40px;
+            text-align: center;
+            max-width: 600px;
+            width: 90%;
+            backdrop-filter: blur(10px);
+            transform-style: preserve-3d;
+            transition: transform 0.5s ease;
+        }
+
+        /* Hiệu ứng Glitch */
+        .glitch-title {
+            font-size: 2.5rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            position: relative;
+            color: #fff;
+            text-shadow: 0 0 10px var(--primary);
+            margin-bottom: 5px;
+            animation: pulse 2s infinite alternate;
+        }
+
+        .team-badge {
+            display: inline-block;
+            background: linear-gradient(45deg, var(--secondary), var(--primary));
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin-bottom: 25px;
+            box-shadow: 0 0 15px rgba(255, 0, 127, 0.5);
+        }
+
+        .wishes-container {
+            margin: 25px 0;
+            border-top: 1px dashed rgba(255, 255, 255, 0.2);
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.2);
+            padding: 20px 0;
+        }
+
+        .wish-row {
+            font-size: 1.3rem;
+            margin: 15px 0;
+            font-weight: bold;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .today {
+            color: #00ff66;
+            text-shadow: 0 0 10px rgba(0, 255, 102, 0.5);
+        }
+
+        .tomorrow {
+            color: var(--gold);
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.8);
+            font-size: 1.7rem;
+            animation: bounce 1s infinite alternate;
+        }
+
+        /* Nút kích hoạt ảo diệu */
+        .cyber-btn {
+            background: transparent;
+            border: 2px solid var(--secondary);
+            color: #fff;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-radius: 8px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(255, 0, 127, 0.3);
+            margin-top: 20px;
+        }
+
+        .cyber-btn:hover {
+            background: var(--secondary);
+            box-shadow: 0 0 30px var(--secondary);
+            transform: scale(1.05);
+        }
+
+        .cyber-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Chữ chạy dưới chân */
+        .seo-status {
+            font-family: monospace;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.8rem;
+            margin-top: 20px;
+        }
+
+        /* Keyframes */
+        @keyframes pulse {
+            0% { text-shadow: 0 0 10px var(--primary), 0 0 20px var(--primary); }
+            100% { text-shadow: 0 0 15px var(--secondary), 0 0 30px var(--secondary); }
+        }
+
+        @keyframes bounce {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.1); }
+        }
+
+        /* Tối ưu hóa di động */
+        @media (max-width: 480px) {
+            .glitch-title { font-size: 1.8rem; }
+            .wish-row { font-size: 1rem; }
+            .tomorrow { font-size: 1.3rem; }
+            .card { padding: 25px 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Canvas làm nền ma trận -->
+    <canvas id="matrix-canvas"></canvas>
+    <!-- Canvas xử lý tương tác hạt chuột và nổ tiền -->
+    <canvas id="particle-canvas"></canvas>
+
+    <div class="card" id="card">
+        <div class="team-badge">SEO TEAM 4 - SPECIAL OPERATION</div>
+        <h1 class="glitch-title">CHÚC MỪNG SINH NHẬT</h1>
+        <h1 class="glitch-title" style="color: var(--primary);">LEADER DEV</h1>
+
+        <div class="wishes-container">
+            <div class="wish-row">
+                <span>Hôm nay có:</span>
+                <span class="today">10 TỶ VNĐ 💸</span>
+            </div>
+            <div class="wish-row" style="flex-direction: column;">
+                <span style="font-size: 0.9rem; opacity: 0.8;">Ngày mai bứt phá có:</span>
+                <span class="tomorrow">10.000 TỶ VNĐ 👑</span>
+            </div>
+        </div>
+
+        <button class="cyber-btn" id="activate-btn">KÍCH HOẠT VẬN MAY</button>
+        
+        <div class="seo-status">
+            [STATUS: KEYWORD TOP 1] - [TRAFFIC: +9999%] - [BUDGET: UNLIMITED]
+        </div>
+    </div>
+
+    <script>
+        // 1. Ma trận SEO Rain Background
+        const matrixCanvas = document.getElementById('matrix-canvas');
+        const mCtx = matrixCanvas.getContext('2d');
+
+        function resizeMatrix() {
+            matrixCanvas.width = window.innerWidth;
+            matrixCanvas.height = window.innerHeight;
+        }
+        resizeMatrix();
+        window.addEventListener('resize', resizeMatrix);
+
+        const matrixWords = ['SEO', 'DEV', 'TEAM 4', '10B', '10000B', '$', '₫', 'TOP1', 'TRAFFIC', 'LEADER'];
+        const fontSize = 14;
+        const columns = Math.floor(matrixCanvas.width / fontSize);
+        const drops = Array(columns).fill(1);
+
+        function drawMatrix() {
+            mCtx.fillStyle = 'rgba(10, 10, 22, 0.08)';
+            mCtx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+
+            mCtx.font = fontSize + 'px monospace';
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = matrixWords[Math.floor(Math.random() * matrixWords.length)];
+                
+                if (text === '10B' || text === '10000B' || text === '₫') {
+                    mCtx.fillStyle = '#ffd700'; // Màu vàng cho tiền
+                } else if (text === 'DEV' || text === 'SEO') {
+                    mCtx.fillStyle = '#ff007f'; // Màu neon pink
+                } else {
+                    mCtx.fillStyle = '#00ffcc'; // Màu neon cyan
+                }
+
+                mCtx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                if (drops[i] * fontSize > matrixCanvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+        setInterval(drawMatrix, 33);
+
+
+        // 2. Tương tác hạt Chuột & Hiệu ứng nổ tiền (Gold Confetti)
+        const particleCanvas = document.getElementById('particle-canvas');
+        const pCtx = particleCanvas.getContext('2d');
+
+        function resizeParticles() {
+            particleCanvas.width = window.innerWidth;
+            particleCanvas.height = window.innerHeight;
+        }
+        resizeParticles();
+        window.addEventListener('resize', resizeParticles);
+
+        let particles = [];
+        const mouse = { x: null, y: null };
+
+        class Particle {
+            constructor(x, y, color, type = 'dot') {
+                this.x = x;
+                this.y = y;
+                this.size = Math.random() * 5 + 2;
+                this.speedX = Math.random() * 6 - 3;
+                this.speedY = Math.random() * 6 - 3;
+                if (type === 'money') {
+                    this.speedY = Math.random() * -10 - 2; // bắn ngược lên khi nổ
+                    this.speedX = Math.random() * 10 - 5;
+                }
+                this.color = color;
+                this.type = type;
+                this.text = type === 'money' ? ['10 TỶ', '10000 TỶ', '$', '₫', '👑'][Math.floor(Math.random() * 5)] : '';
+                this.alpha = 1;
+                this.decay = Math.random() * 0.015 + 0.005;
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.type === 'money') {
+                    this.speedY += 0.2; // Trọng lực hút tiền rơi xuống
+                }
+                this.alpha -= this.decay;
+            }
+
+            draw() {
+                pCtx.save();
+                pCtx.globalAlpha = this.alpha;
+                if (this.type === 'money') {
+                    pCtx.font = 'bold ' + (this.size * 3 + 10) + 'px sans-serif';
+                    pCtx.fillStyle = this.color;
+                    pCtx.fillText(this.text, this.x, this.y);
+                } else {
+                    pCtx.beginPath();
+                    pCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    pCtx.fillStyle = this.color;
+                    pCtx.shadowBlur = 10;
+                    pCtx.shadowColor = this.color;
+                    pCtx.fill();
+                }
+                pCtx.restore();
+            }
+        }
+
+        // Tạo hạt khi di chuột
+        window.addEventListener('mousemove', function(e) {
+            mouse.x = e.x;
+            mouse.y = e.y;
+            for (let i = 0; i < 2; i++) {
+                particles.push(new Particle(mouse.x, mouse.y, 'rgba(0, 255, 204, 0.8)'));
+            }
+        });
+
+        function handleParticles() {
+            pCtx.clearRect(0, 0, particleCanvas.width, particleCanvas.height);
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+                if (particles[i].alpha <= 0) {
+                    particles.splice(i, 1);
+                    i--;
+                }
+            }
+        }
+
+        function animateParticles() {
+            handleParticles();
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+
+        // 3. Web Audio API - Tự tạo nhạc Happy Birthday phong cách 8-bit không cần file mp3
+        let audioCtx = null;
+        
+        function playTone(freq, duration, startTime) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            
+            osc.type = 'triangle'; // Âm thanh kiểu Retro Game
+            osc.frequency.value = freq;
+            
+            gain.gain.setValueAtTime(0, startTime);
+            gain.gain.linearRampToValueAtTime(0.15, startTime + 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration - 0.05);
+            
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            osc.start(startTime);
+            osc.stop(startTime + duration);
+        }
+
+        function playHappyBirthday() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            const now = audioCtx.currentTime;
+            // Nốt nhạc & Tần số (Tone C4)
+            const notes = [
+                261.63, 261.63, 293.66, 261.63, 349.23, 329.63, // Happy birthday to you
+                261.63, 261.63, 293.66, 261.63, 392.00, 349.23, // Happy birthday to you
+                261.63, 261.63, 523.25, 440.00, 349.23, 329.63, 293.66, // Happy birthday dear Leader DEV
+                466.16, 466.16, 440.00, 349.23, 392.00, 349.23  // Happy birthday to you
+            ];
+
+            const durations = [
+                0.4, 0.4, 0.8, 0.8, 0.8, 1.2,
+                0.4, 0.4, 0.8, 0.8, 0.8, 1.2,
+                0.4, 0.4, 0.8, 0.8, 0.8, 0.8, 0.8,
+                0.4, 0.4, 0.8, 0.8, 0.8, 1.2
+            ];
+
+            let timeOffset = 0;
+            for (let i = 0; i < notes.length; i++) {
+                playTone(notes[i], durations[i], now + timeOffset);
+                timeOffset += durations[i] * 0.9; // Giãn cách nốt nhẹ nhàng
+            }
+        }
+
+
+        // 4. Kích hoạt hiệu ứng dồn dập khi click nút
+        const btn = document.getElementById('activate-btn');
+        const card = document.getElementById('card');
+
+        btn.addEventListener('click', () => {
+            // Khởi chạy âm thanh Happy Birthday
+            playHappyBirthday();
+
+            // Tạo hiệu ứng rung giật nhẹ cho Card
+            card.style.transform = "scale(0.95) rotate(-3deg)";
+            setTimeout(() => {
+                card.style.transform = "scale(1.05) rotate(3deg)";
+            }, 100);
+            setTimeout(() => {
+                card.style.transform = "scale(1) rotate(0deg)";
+            }, 200);
+
+            // Bắn ra 150 hạt "tiền vàng ảo diệu" từ trung tâm nút bấm
+            const rect = btn.getBoundingClientRect();
+            const btnX = rect.left + rect.width / 2;
+            const btnY = rect.top + rect.height / 2;
+
+            for (let i = 0; i < 150; i++) {
+                const colors = ['#ffd700', '#00ffcc', '#ff007f', '#00ff66', '#ffffff'];
+                const randomColor = colors[Math.floor(Math.random() * colors.length)];
+                particles.push(new Particle(btnX, btnY, randomColor, 'money'));
+            }
+        });
+
+        // Thêm hiệu ứng di chuyển card 3D nhẹ theo chuột
+        window.addEventListener('mousemove', (e) => {
+            const xAxis = (window.innerWidth / 2 - e.pageX) / 25;
+            const yAxis = (window.innerHeight / 2 - e.pageY) / 25;
+            card.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+        });
+
+        window.addEventListener('mouseleave', () => {
+            card.style.transform = `rotateY(0deg) rotateX(0deg)`;
+        });
+    </script>
+</body>
+</html>
